@@ -180,8 +180,10 @@
 import { ref, onMounted, computed } from 'vue'
 import { resultsService } from '../services/api'
 import { useUserStore } from '../stores/user'
+import { useAdminNotifications } from '../utils/adminNotifications'
 
 const userStore = useUserStore()
+const { notify } = useAdminNotifications()
 
 const loading = ref(true)
 const loadingRanking = ref(false)
@@ -256,9 +258,19 @@ const loadResults = async () => {
       }))
     } else {
       console.error('Error loading results:', result.error)
+      notify({
+        type: 'error',
+        title: 'Gagal memuat hasil',
+        message: result.error || 'Gagal memuat hasil ujian'
+      })
     }
   } catch (error) {
     console.error('Error loading results:', error)
+    notify({
+      type: 'error',
+      title: 'Gagal memuat hasil',
+      message: 'Terjadi kesalahan saat memuat hasil ujian'
+    })
   } finally {
     loading.value = false
   }

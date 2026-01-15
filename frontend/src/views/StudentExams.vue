@@ -115,6 +115,9 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import { examsService } from '../services/api'
+import { useAdminNotifications } from '../utils/adminNotifications'
+
+const { notify } = useAdminNotifications()
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -215,14 +218,22 @@ const loadExams = async () => {
       }
     } else {
       console.error('❌ Error loading exams:', result.error)
-      alert('Gagal memuat daftar ujian: ' + result.error)
+      notify({
+        type: 'error',
+        title: 'Gagal memuat ujian',
+        message: 'Gagal memuat daftar ujian: ' + result.error
+      })
     }
   } catch (error) {
     console.error('💥 Exception loading exams:', error)
     console.error('🔗 API Base URL:', import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/')
     console.error('👤 Current User:', userStore.user)
     console.error('🔑 Has Token:', !!userStore.token)
-    alert('Terjadi kesalahan saat memuat ujian. Cek console untuk detail.')
+    notify({
+      type: 'error',
+      title: 'Gagal memuat ujian',
+      message: 'Terjadi kesalahan saat memuat ujian. Cek console untuk detail.'
+    })
   } finally {
     loading.value = false
   }
@@ -344,14 +355,26 @@ const joinExam = async (exam) => {
     // Call joinExam API to register student as participant (no attempt consumed)
     const result = await examsService.joinExam(exam.id)
     if (result.success) {
-      alert('Berhasil bergabung ke ujian! Klik "Masuk Ujian" untuk mulai mengerjakan.')
+      notify({
+        type: 'success',
+        title: 'Berhasil bergabung',
+        message: 'Berhasil bergabung ke ujian! Klik "Masuk Ujian" untuk mulai mengerjakan.'
+      })
       await loadExams() // Refresh list to show updated participation status
     } else {
-      alert(result.error || 'Gagal bergabung ke ujian')
+      notify({
+        type: 'error',
+        title: 'Gagal bergabung',
+        message: result.error || 'Gagal bergabung ke ujian'
+      })
     }
   } catch (error) {
     console.error('Error joining exam:', error)
-    alert('Gagal bergabung ke ujian')
+    notify({
+      type: 'error',
+      title: 'Gagal bergabung',
+      message: 'Gagal bergabung ke ujian'
+    })
   } finally {
     joining.value = false
   }

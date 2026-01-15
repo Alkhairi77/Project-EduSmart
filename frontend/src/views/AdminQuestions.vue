@@ -491,6 +491,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { questionsService, examsService } from '../services/api'
 import AdminLayout from '../components/AdminLayout.vue'
+import { useAdminNotifications } from '../utils/adminNotifications'
+
+const { notify, confirmDialog } = useAdminNotifications()
 
 // Data
 const questions = ref([])
@@ -647,7 +650,7 @@ const handleChoiceImage = (choiceKey, event) => {
 
 const importQuestions = async () => {
   if (!importForm.value.file || !importForm.value.subtestId) {
-    alert('Pilih file dan subtest terlebih dahulu')
+    notify?.({ type: 'warning', title: 'Lengkapi Data', message: 'Pilih file dan subtest terlebih dahulu' })
     return
   }
 
@@ -715,11 +718,11 @@ const downloadTemplate = async () => {
       link.remove()
       window.URL.revokeObjectURL(url)
     } else {
-      alert('Gagal mengunduh template: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal mengunduh template: ' + result.error })
     }
   } catch (error) {
     console.error('Error downloading template:', error)
-    alert('Gagal mengunduh template')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal mengunduh template' })
   } finally {
     downloadingTemplate.value = false
   }
@@ -793,13 +796,17 @@ const saveQuestion = async () => {
     if (result.success) {
       await loadQuestions()
       closeCreateModal()
-      alert(editingQuestion.value ? 'Soal berhasil diupdate' : 'Soal berhasil ditambahkan')
+      notify?.({
+        type: 'success',
+        title: 'Berhasil',
+        message: editingQuestion.value ? 'Soal berhasil diupdate' : 'Soal berhasil ditambahkan'
+      })
     } else {
-      alert('Gagal menyimpan soal: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menyimpan soal: ' + result.error })
     }
   } catch (error) {
     console.error('Error saving question:', error)
-    alert('Gagal menyimpan soal')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menyimpan soal' })
   } finally {
     saving.value = false
   }
@@ -819,19 +826,30 @@ const toggleQuestionStatus = async (question) => {
 }
 
 const deleteQuestion = async (question) => {
-  if (!confirm('Apakah Anda yakin ingin menghapus soal ini?')) return
+  if (confirmDialog) {
+    const ok = await confirmDialog({
+      title: 'Hapus Soal',
+      message: 'Apakah Anda yakin ingin menghapus soal ini?',
+      okText: 'Ya, hapus',
+      cancelText: 'Batal'
+    })
+    if (!ok) return
+  } else {
+    // fallback if layout provider is not present
+    return
+  }
 
   try {
     const result = await questionsService.deleteQuestion(question.id)
     if (result.success) {
       await loadQuestions()
-      alert('Soal berhasil dihapus')
+      notify?.({ type: 'success', title: 'Berhasil', message: 'Soal berhasil dihapus' })
     } else {
-      alert('Gagal menghapus soal: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menghapus soal: ' + result.error })
     }
   } catch (error) {
     console.error('Error deleting question:', error)
-    alert('Gagal menghapus soal')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menghapus soal' })
   }
 }
 

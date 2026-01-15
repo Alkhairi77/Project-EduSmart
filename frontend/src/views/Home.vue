@@ -199,7 +199,7 @@
         <!-- Stats Overview -->
         <div class="stats-grid">
           <div class="stat-card primary">
-            <div class="stat-icon">👥</div>
+            <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22C2 17.5817 5.58172 14 10 14C14.4183 14 18 17.5817 18 22H16C16 18.6863 13.3137 16 10 16C6.68629 16 4 18.6863 4 22H2ZM10 13C6.685 13 4 10.315 4 7C4 3.685 6.685 1 10 1C13.315 1 16 3.685 16 7C16 10.315 13.315 13 10 13ZM10 11C12.21 11 14 9.21 14 7C14 4.79 12.21 3 10 3C7.79 3 6 4.79 6 7C6 9.21 7.79 11 10 11ZM18.2837 14.7028C21.0644 15.9561 23 18.752 23 22H21C21 19.564 19.5483 17.4671 17.4628 16.5271L18.2837 14.7028ZM17.5962 3.41321C19.5944 4.23703 21 6.20361 21 8.5C21 11.3702 18.8042 13.7252 16 13.9776V11.9646C17.6967 11.7222 19 10.264 19 8.5C19 7.11935 18.2016 5.92603 17.041 5.35635L17.5962 3.41321Z"></path></svg></div>
             <div class="stat-content">
               <h3>Total Siswa</h3>
               <p class="stat-number">{{ stats.totalStudents }}</p>
@@ -208,7 +208,7 @@
           </div>
           
           <div class="stat-card success">
-            <div class="stat-icon">❓</div>
+            <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5C3.34315 22 2 20.6569 2 19V3C2 2.44772 2.44772 2 3 2H17C17.5523 2 18 2.44772 18 3V15H22V19C22 20.6569 20.6569 22 19 22ZM18 17V19C18 19.5523 18.4477 20 19 20C19.5523 20 20 19.5523 20 19V17H18ZM16 20V4H4V19C4 19.5523 4.44772 20 5 20H16ZM6 7H14V9H6V7ZM6 11H14V13H6V11ZM6 15H11V17H6V15Z"></path></svg></div>
             <div class="stat-content">
               <h3>Total Soal</h3>
               <p class="stat-number">{{ stats.totalQuestions }}</p>
@@ -217,7 +217,7 @@
           </div>
           
           <div class="stat-card warning">
-            <div class="stat-icon">📋</div>
+            <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 21V23H11V21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H9C10.1947 3 11.2671 3.52375 12 4.35418C12.7329 3.52375 13.8053 3 15 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H13ZM20 19V5H15C13.8954 5 13 5.89543 13 7V19H20ZM11 19V7C11 5.89543 10.1046 5 9 5H4V19H11Z"></path></svg></div>
             <div class="stat-content">
               <h3>Total Ujian</h3>
               <p class="stat-number">{{ stats.totalExams }}</p>
@@ -226,7 +226,7 @@
           </div>
           
           <div class="stat-card info">
-            <div class="stat-icon">📊</div>
+            <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.0049 16.9409V19.0027H18.0049V21.0027H6.00488V19.0027H11.0049V16.9409C7.05857 16.4488 4.00488 13.0824 4.00488 9.00275V3.00275H20.0049V9.00275C20.0049 13.0824 16.9512 16.4488 13.0049 16.9409ZM6.00488 5.00275V9.00275C6.00488 12.3165 8.69117 15.0027 12.0049 15.0027C15.3186 15.0027 18.0049 12.3165 18.0049 9.00275V5.00275H6.00488ZM1.00488 5.00275H3.00488V9.00275H1.00488V5.00275ZM21.0049 5.00275H23.0049V9.00275H21.0049V5.00275Z"></path></svg></div>
             <div class="stat-content">
               <h3>Total Hasil</h3>
               <p class="stat-number">{{ stats.totalResults }}</p>
@@ -636,12 +636,12 @@ const getScoreEmoji = (score) => {
 
 /* Hero Banner */
 .hero-banner {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2858dc;
   border-radius: 16px;
   padding: 2.5rem;
   color: white;
   margin-bottom: 2rem;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .hero-content h1 {
@@ -661,6 +661,7 @@ const getScoreEmoji = (score) => {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
   margin-top: 2rem;
+  
 }
 
 .hero-stat-item {
@@ -671,6 +672,7 @@ const getScoreEmoji = (score) => {
   background: rgba(255,255,255,0.15);
   border-radius: 12px;
   backdrop-filter: blur(10px);
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .stat-icon {
@@ -1056,13 +1058,13 @@ const getScoreEmoji = (score) => {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .stat-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .stat-icon {

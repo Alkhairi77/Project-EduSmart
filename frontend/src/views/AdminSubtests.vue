@@ -18,7 +18,7 @@
       <!-- Statistics -->
       <div class="stats-row">
         <div class="stat-box">
-          <div class="stat-icon">📝</div>
+          <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12.4142 5H21C21.5523 5 22 5.44772 22 6V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H10.4142L12.4142 5ZM8 19H20V11H8V19ZM6 19V10C6 9.44772 6.44772 9 7 9H20V7H11.5858L9.58579 5H4V19H6Z"></path></svg></div>
           <div class="stat-content">
             <div class="stat-value">{{ totalSubtests }}</div>
             <div class="stat-label">Total Subtest</div>
@@ -32,14 +32,14 @@
           </div>
         </div>
         <div class="stat-box">
-          <div class="stat-icon">❓</div>
+          <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5C3.34315 22 2 20.6569 2 19V3C2 2.44772 2.44772 2 3 2H17C17.5523 2 18 2.44772 18 3V15H22V19C22 20.6569 20.6569 22 19 22ZM18 17V19C18 19.5523 18.4477 20 19 20C19.5523 20 20 19.5523 20 19V17H18ZM16 20V4H4V19C4 19.5523 4.44772 20 5 20H16ZM6 7H14V9H6V7ZM6 11H14V13H6V11ZM6 15H11V17H6V15Z"></path></svg></div>
           <div class="stat-content">
             <div class="stat-value">{{ totalQuestions }}</div>
             <div class="stat-label">Total Soal</div>
           </div>
         </div>
         <div class="stat-box">
-          <div class="stat-icon">⏱️</div>
+          <div class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6177 5.9681L19.0711 4.51472L20.4853 5.92893L19.0319 7.38231C20.2635 8.92199 21 10.875 21 13C21 17.9706 16.9706 22 12 22C7.02944 22 3 17.9706 3 13C3 8.02944 7.02944 4 12 4C14.125 4 16.078 4.73647 17.6177 5.9681ZM12 20C15.866 20 19 16.866 19 13C19 9.13401 15.866 6 12 6C8.13401 6 5 9.13401 5 13C5 16.866 8.13401 20 12 20ZM11 8H13V14H11V8ZM8 1H16V3H8V1Z"></path></svg></div>
           <div class="stat-content">
             <div class="stat-value">{{ totalDuration }}</div>
             <div class="stat-label">Total Durasi (menit)</div>
@@ -90,11 +90,13 @@
               
               <div class="subtest-stats">
                 <div class="stat-item">
-                  <span class="stat-icon">⏱️</span>
+                  <span class="stat-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6177 5.9681L19.0711 4.51472L20.4853 5.92893L19.0319 7.38231C20.2635 8.92199 21 10.875 21 13C21 17.9706 16.9706 22 12 22C7.02944 22 3 17.9706 3 13C3 8.02944 7.02944 4 12 4C14.125 4 16.078 4.73647 17.6177 5.9681ZM12 20C15.866 20 19 16.866 19 13C19 9.13401 15.866 6 12 6C8.13401 6 5 9.13401 5 13C5 16.866 8.13401 20 12 20ZM11 8H13V14H11V8ZM8 1H16V3H8V1Z"></path></svg></span>
                   <span class="stat-text">{{ subtest.duration_minutes }} menit</span>
                 </div>
                 <div class="stat-item">
-                  <span class="stat-icon">❓</span>
+                  <span class="stat-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5C3.34315 22 2 20.6569 2 19V3C2 2.44772 2.44772 2 3 2H17C17.5523 2 18 2.44772 18 3V15H22V19C22 20.6569 20.6569 22 19 22ZM18 17V19C18 19.5523 18.4477 20 19 20C19.5523 20 20 19.5523 20 19V17H18ZM16 20V4H4V19C4 19.5523 4.44772 20 5 20H16ZM6 7H14V9H6V7ZM6 11H14V13H6V11ZM6 15H11V17H6V15Z"></path></svg>
+                  </span>
                   <span class="stat-text">{{ subtest.question_count || 0 }} soal</span>
                 </div>
               </div>
@@ -233,6 +235,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { examsService, questionsService } from '../services/api'
 import AdminLayout from '../components/AdminLayout.vue'
+import { useAdminNotifications } from '../utils/adminNotifications'
+
+const { notify, confirmDialog } = useAdminNotifications()
 
 // Data
 const subtests = ref([])
@@ -319,7 +324,7 @@ const closeModal = () => {
 
 const saveSubtest = async () => {
   if (!subtestForm.value.name || !subtestForm.value.duration_minutes) {
-    alert('Nama dan durasi harus diisi')
+    notify?.({ type: 'warning', title: 'Lengkapi Data', message: 'Nama dan durasi harus diisi' })
     return
   }
 
@@ -332,13 +337,17 @@ const saveSubtest = async () => {
     if (result.success) {
       await loadSubtests()
       closeModal()
-      alert(editingSubtest.value ? 'Subtest berhasil diupdate' : 'Subtest berhasil ditambahkan')
+      notify?.({
+        type: 'success',
+        title: 'Berhasil',
+        message: editingSubtest.value ? 'Subtest berhasil diupdate' : 'Subtest berhasil ditambahkan'
+      })
     } else {
-      alert('Gagal menyimpan subtest: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menyimpan subtest: ' + result.error })
     }
   } catch (error) {
     console.error('Error saving subtest:', error)
-    alert('Gagal menyimpan subtest')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menyimpan subtest' })
   } finally {
     saving.value = false
   }
@@ -365,6 +374,16 @@ const deleteSubtest = (subtest) => {
 const confirmDelete = async () => {
   if (!deletingSubtest.value) return
 
+  if (confirmDialog) {
+    const ok = await confirmDialog({
+      title: 'Hapus Subtest',
+      message: `Yakin ingin menghapus subtest "${deletingSubtest.value.name}"?`,
+      okText: 'Ya, hapus',
+      cancelText: 'Batal'
+    })
+    if (!ok) return
+  }
+
   deleting.value = true
   try {
     const result = await examsService.deleteSubtest(deletingSubtest.value.id)
@@ -372,13 +391,13 @@ const confirmDelete = async () => {
       await loadSubtests()
       showDeleteConfirm.value = false
       deletingSubtest.value = null
-      alert('Subtest berhasil dihapus')
+      notify?.({ type: 'success', title: 'Berhasil', message: 'Subtest berhasil dihapus' })
     } else {
-      alert('Gagal menghapus subtest: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menghapus subtest: ' + result.error })
     }
   } catch (error) {
     console.error('Error deleting subtest:', error)
-    alert('Gagal menghapus subtest')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menghapus subtest' })
   } finally {
     deleting.value = false
   }
@@ -510,6 +529,7 @@ const formatDate = (dateString) => {
 
 .stat-icon {
   font-size: 3rem;
+  color: #667eea;
   width: 70px;
   height: 70px;
   display: flex;

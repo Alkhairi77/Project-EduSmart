@@ -165,6 +165,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { examsService, questionsService, resultsService } from '../services/api'
 import api from '../utils/api'
 import CountdownTimer from '../components/CountdownTimer.vue'
+import { useAdminNotifications } from '../utils/adminNotifications'
+
+const { notify, confirmDialog } = useAdminNotifications()
 
 const route = useRoute()
 const router = useRouter()
@@ -332,11 +335,19 @@ const startExam = async () => {
       started.value = true
       startTime.value = new Date()
     } else {
-      alert(result.error || 'Gagal memulai ujian')
+      notify({
+        type: 'error',
+        title: 'Gagal memulai ujian',
+        message: result.error || 'Gagal memulai ujian'
+      })
     }
   } catch (e) {
     console.error('Error starting exam:', e)
-    alert('Gagal memulai ujian')
+    notify({
+      type: 'error',
+      title: 'Gagal memulai ujian',
+      message: 'Gagal memulai ujian'
+    })
   } finally {
     starting.value = false
   }
@@ -370,12 +381,22 @@ const nextQuestion = () => {
     currentQuestionIndex.value++
   } else if (!isLastSubtest.value) {
     // Soal sudah habis, tapi masih ada subtest berikutnya
-    const confirm = window.confirm(
-      `Subtes "${currentSubtest.value.name}" sudah selesai. Lanjut ke subtes "${subtestsList.value[currentSubtestIndex.value + 1]?.name}"?`
-    )
-    if (confirm) {
-      moveToNextSubtest()
+    const nextName = subtestsList.value[currentSubtestIndex.value + 1]?.name
+    if (!confirmDialog) {
+      // Fallback tanpa UI khusus
+      if (window.confirm(`Subtes "${currentSubtest.value.name}" sudah selesai. Lanjut ke subtes "${nextName}"?`)) {
+        moveToNextSubtest()
+      }
+      return
     }
+    confirmDialog({
+      title: 'Lanjut ke subtes berikutnya',
+      message: `Subtes "${currentSubtest.value.name}" sudah selesai. Lanjut ke subtes "${nextName}"?`,
+      okText: 'Lanjut',
+      cancelText: 'Batal'
+    }).then(ok => {
+      if (ok) moveToNextSubtest()
+    })
   }
 }
 
@@ -393,10 +414,26 @@ const moveToNextSubtest = async () => {
 const confirmSubmit = () => {
   const unanswered = questions.value.length - answeredCount.value
   if (unanswered > 0) {
-    const confirm = window.confirm(
-      `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin melanjutkan?`
-    )
-    if (!confirm) return
+    if (!confirmDialog) {
+      if (!window.confirm(`Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin melanjutkan?`)) {
+        return
+      }
+    } else {
+      confirmDialog({
+        title: 'Ada soal belum dijawab',
+        message: `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin melanjutkan?`,
+        okText: 'Lanjut',
+        cancelText: 'Periksa lagi'
+      }).then(ok => {
+        if (!ok) return
+        if (isLastSubtest.value) {
+          submitExam()
+        } else {
+          moveToNextSubtest()
+        }
+      })
+      return
+    }
   }
   
   if (isLastSubtest.value) {
@@ -414,16 +451,28 @@ const submitExam = async () => {
     console.log('Submitting exam:', route.params.id)
     const result = await examsService.submitExam(route.params.id)
     if (result.success) {
-      alert('Ujian telah dikumpulkan')
+      notify({
+        type: 'success',
+        title: 'Ujian dikumpulkan',
+        message: 'Ujian telah dikumpulkan'
+      })
       router.push('/results')
     } else {
       console.error('Submit error:', result.error)
-      alert('Gagal mengirim ujian: ' + (result.error || 'Unknown error'))
+      notify({
+        type: 'error',
+        title: 'Gagal mengirim ujian',
+        message: 'Gagal mengirim ujian: ' + (result.error || 'Unknown error')
+      })
     }
   } catch (e) {
     console.error('Error submitting exam:', e)
     const errorMsg = e.response?.data?.message || e.response?.data?.error || e.message || 'Unknown error'
-    alert('Gagal mengirim ujian: ' + errorMsg)
+    notify({
+      type: 'error',
+      title: 'Gagal mengirim ujian',
+      message: 'Gagal mengirim ujian: ' + errorMsg
+    })
   } finally {
     submitting.value = false
   }
@@ -432,11 +481,19 @@ const submitExam = async () => {
 const handleFinish = async () => {
   if (!isLastSubtest.value) {
     // Timer habis untuk subtest ini, tapi ada subtest berikutnya
-    alert(`Waktu untuk subtes "${currentSubtest.value.name}" telah habis! Lanjut ke subtes berikutnya.`)
+    notify({
+      type: 'warning',
+      title: 'Waktu subtes habis',
+      message: `Waktu untuk subtes "${currentSubtest.value.name}" telah habis! Lanjut ke subtes berikutnya.`
+    })
     await moveToNextSubtest()
   } else {
     // Timer habis dan ini subtest terakhir
-    alert('Waktu ujian telah habis!')
+    notify({
+      type: 'warning',
+      title: 'Waktu ujian habis',
+      message: 'Waktu ujian telah habis!'
+    })
     await submitExam()
   }
 }

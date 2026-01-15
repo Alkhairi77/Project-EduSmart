@@ -235,6 +235,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { examsService, questionsService } from '../services/api'
 import AdminLayout from '../components/AdminLayout.vue'
+import { useAdminNotifications } from '../utils/adminNotifications'
+
+const { notify, confirmDialog } = useAdminNotifications()
 
 // Data
 const exams = ref([])
@@ -353,7 +356,7 @@ const closeModal = () => {
 
 const saveExam = async () => {
   if (!examForm.value.name || !examForm.value.start_time || !examForm.value.end_time) {
-    alert('Nama, waktu mulai, dan waktu selesai harus diisi')
+    notify?.({ type: 'warning', title: 'Lengkapi Data', message: 'Nama, waktu mulai, dan waktu selesai harus diisi' })
     return
   }
 
@@ -376,13 +379,17 @@ const saveExam = async () => {
     if (result.success) {
       await loadExams()
       closeModal()
-      alert(editingExam.value ? 'Ujian berhasil diupdate' : 'Ujian berhasil ditambahkan')
+      notify?.({
+        type: 'success',
+        title: 'Berhasil',
+        message: editingExam.value ? 'Ujian berhasil diupdate' : 'Ujian berhasil ditambahkan'
+      })
     } else {
-      alert('Gagal menyimpan ujian: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menyimpan ujian: ' + result.error })
     }
   } catch (error) {
     console.error('Error saving exam:', error)
-    alert('Gagal menyimpan ujian')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menyimpan ujian' })
   } finally {
     saving.value = false
   }
@@ -396,6 +403,16 @@ const deleteExam = (exam) => {
 const confirmDelete = async () => {
   if (!deletingExam.value) return
 
+  if (confirmDialog) {
+    const ok = await confirmDialog({
+      title: 'Hapus Ujian',
+      message: `Yakin ingin menghapus ujian "${deletingExam.value.name}"?`,
+      okText: 'Ya, hapus',
+      cancelText: 'Batal'
+    })
+    if (!ok) return
+  }
+
   deleting.value = true
   try {
     const result = await examsService.deleteExam(deletingExam.value.id)
@@ -403,13 +420,13 @@ const confirmDelete = async () => {
       await loadExams()
       showDeleteConfirm.value = false
       deletingExam.value = null
-      alert('Ujian berhasil dihapus')
+      notify?.({ type: 'success', title: 'Berhasil', message: 'Ujian berhasil dihapus' })
     } else {
-      alert('Gagal menghapus ujian: ' + result.error)
+      notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menghapus ujian: ' + result.error })
     }
   } catch (error) {
     console.error('Error deleting exam:', error)
-    alert('Gagal menghapus ujian')
+    notify?.({ type: 'error', title: 'Gagal', message: 'Gagal menghapus ujian' })
   } finally {
     deleting.value = false
   }

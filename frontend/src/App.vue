@@ -96,6 +96,42 @@
     <main class="main-content" :class="{ 'with-navbar': !isAdminRoute && !isLoginPage }">
       <router-view />
     </main>
+
+    <!-- Global toast + confirm for non-admin (student) pages -->
+    <div v-if="!isAdminRoute" class="toast-container" aria-live="polite" aria-relevant="additions removals">
+      <div
+        v-for="t in toasts"
+        :key="t.id"
+        class="toast-card"
+        :class="`toast-${t.type}`"
+        role="status"
+      >
+        <div class="toast-icon">{{ toastIcon(t.type) }}</div>
+        <div class="toast-body">
+          <div class="toast-title">{{ t.title }}</div>
+          <div class="toast-message">{{ t.message }}</div>
+        </div>
+        <button class="toast-close" @click="removeToast(t.id)" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div v-if="!isAdminRoute && confirmState.open" class="confirm-overlay" @click="resolveConfirm(false)">
+      <div class="confirm-card" @click.stop role="dialog" aria-modal="true">
+        <div class="confirm-header">
+          <div class="confirm-title">{{ confirmState.title }}</div>
+          <button class="confirm-close" @click="resolveConfirm(false)" aria-label="Close">✕</button>
+        </div>
+        <div class="confirm-message">{{ confirmState.message }}</div>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" @click="resolveConfirm(false)">
+            {{ confirmState.cancelText }}
+          </button>
+          <button class="btn btn-danger" @click="resolveConfirm(true)">
+            {{ confirmState.okText }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -103,9 +139,18 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from './stores/user'
+import { useAdminNotifications } from './utils/adminNotifications'
 
 const router = useRouter()
 const userStore = useUserStore()
+
+const {
+  toasts,
+  confirmState,
+  resolveConfirm,
+  removeToast,
+  toastIcon
+} = useAdminNotifications()
 
 const searchQuery = ref('')
 const showNotifications = ref(false)
@@ -184,14 +229,14 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .navbar {
-  background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+  background: #2858dc;
   color: white;
   padding: 1rem 2rem;
   display: flex;
   
   justify-content: end;
   align-items: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -204,22 +249,32 @@ onBeforeUnmount(() => {
   gap: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+  background: rgba(255, 255, 255, 0.9);
+  margin-right: 75px;
+  border-radius: 10px;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
+  
 }
 
 .navbar-logo {
-  margin-right: 5px;
-  height: 45px;
+  margin-right: 20px;
+  margin-left: 7px;
+  margin-top: 3px;
+  margin-bottom: 3px;
+  height: 55px;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  
+  
 }
 
 .brand-text {
-  color: rgb(102, 126, 234);
-  font-size: 1.3rem;
+  color: #2858dc;
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  margin-right: 250px;
+  letter-spacing: 0.6px;
+  margin-right: 30px;
+  
 }
 
 .navbar-center {
@@ -242,17 +297,20 @@ onBeforeUnmount(() => {
   background: rgba(102, 126, 234, 0.7);
   cursor: pointer;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .nav-link:hover {
   background: rgb(82, 72, 223);
   transform: translateY(-2px);
+  border: 1px solid rgba(255,255,255,0.7);
 }
 
 .nav-link.router-link-active {
-  background: rgba(69, 99, 232, 0.9);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  background: rgba(251, 251, 254, 0.9);
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
+  color: #2858dc;
 }
 
 .nav-link .icon {
@@ -276,15 +334,16 @@ onBeforeUnmount(() => {
   padding: 0.6rem 2.5rem 0.6rem 1rem;
   border: none;
   border-radius: 20px;
-  background: rgba(42, 82, 241, 0.2);
+  background: rgba(213, 216, 231, 0.2);
   color: rgb(255, 255, 255);
-  width: 500px;
+  width: 300px;
   transition: all 0.3s;
   outline: none;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .search-input::placeholder {
-  color: rgba(107, 105, 105, 0.8);
+  color: rgba(242, 228, 228, 0.8);
 }
 
 .search-input:focus {
@@ -308,9 +367,10 @@ onBeforeUnmount(() => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(104, 114, 205, 0.3);
+  background: rgba(204, 207, 230, 0.3);
   cursor: pointer;
   transition: all 0.3s;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .nav-icon-btn:hover {
@@ -345,6 +405,7 @@ onBeforeUnmount(() => {
   background: rgb(84, 98, 222);
   cursor: pointer;
   transition: all 0.3s;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
 }
 
 .profile-container:hover {
@@ -571,6 +632,142 @@ onBeforeUnmount(() => {
 .main-content.with-navbar {
   min-height: calc(100vh - 73px);
   padding: 0;
+}
+
+/* Toast + confirm styles (student area) */
+.toast-container {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  z-index: 3000;
+  width: 360px;
+  max-width: calc(100vw - 40px);
+}
+
+.toast-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 0.9rem 1rem;
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.toast-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: white;
+}
+
+.toast-title {
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.15rem;
+}
+
+.toast-message {
+  color: #4b5563;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 1rem;
+  padding: 0.25rem;
+  border-radius: 8px;
+}
+.toast-close:hover {
+  background: #f3f4f6;
+}
+
+.toast-success .toast-icon { background: #10b981; }
+.toast-error .toast-icon { background: #ef4444; }
+.toast-warning .toast-icon { background: #f59e0b; }
+.toast-info .toast-icon { background: #3b82f6; }
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 3500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.confirm-card {
+  background: white;
+  border-radius: 14px;
+  width: 520px;
+  max-width: 100%;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 1.25rem;
+}
+
+.confirm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.confirm-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #2c3e50;
+}
+
+.confirm-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 1.1rem;
+  padding: 0.25rem;
+  border-radius: 8px;
+}
+.confirm-close:hover {
+  background: #f3f4f6;
+}
+
+.confirm-message {
+  color: #374151;
+  line-height: 1.5;
+  margin-bottom: 1.1rem;
+  white-space: pre-wrap;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.btn.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+.btn.btn-danger:hover {
+  background: #dc2626;
 }
 
 /* Responsive */

@@ -1,5 +1,5 @@
 <template>
-  <div class="login-container">
+  <!-- <div class="login-container">
     <div class="login-card">
       <h2>Login</h2>
       <form @submit.prevent="handleLogin">
@@ -25,10 +25,10 @@
         </p>
       </div>
     </div>
-  </div>
+  </div> -->
 </template>
 
-<script setup lang="ts">
+<!-- <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -162,4 +162,4 @@ input {
   text-decoration: none;
   font-weight: 500;
 }
-</style>
+</style> -->

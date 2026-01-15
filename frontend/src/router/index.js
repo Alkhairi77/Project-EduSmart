@@ -15,6 +15,7 @@ import Admin from '../views/Admin.vue'
 import AdminQuestions from '../views/AdminQuestions.vue'
 import AdminSubtests from '../views/AdminSubtests.vue'
 import IRTAdmin from '../views/IRTAdmin.vue'
+import AdminStudents from '../views/AdminStudents.vue'
 
 const routes = [
   {
@@ -104,7 +105,7 @@ const routes = [
   {
     path: '/admin/students',
     name: 'AdminStudents',
-    component: Admin,
+    component: AdminStudents,
     meta: { requiresAuth: true, role: 'admin' }
   },
   {

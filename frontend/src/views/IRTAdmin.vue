@@ -321,6 +321,9 @@
 import { ref, onMounted, computed } from 'vue'
 import api from '../utils/api'
 import AdminLayout from '../components/AdminLayout.vue'
+import { useAdminNotifications } from '../utils/adminNotifications'
+
+const { notify } = useAdminNotifications()
 
 const activeTab = ref('calibration')
 
@@ -408,18 +411,30 @@ const loadParticipations = async () => {
       .sort((a, b) => a.student_name.localeCompare(b.student_name))
     
     if (participations.value.length === 0) {
-      alert('Tidak ada partisipasi yang sudah selesai untuk ujian ini. Harap tunggu hingga semua siswa selesai ujian.')
+    notify({
+      type: 'info',
+      title: 'Belum ada data',
+      message: 'Tidak ada partisipasi yang sudah selesai untuk ujian ini. Harap tunggu hingga semua siswa selesai ujian.'
+    })
     }
   } catch (error) {
     console.error('Error loading participations:', error)
-    alert('Error loading participations: ' + (error.response?.data?.detail || error.message))
+  notify({
+    type: 'error',
+    title: 'Gagal memuat partisipasi',
+    message: 'Error loading participations: ' + (error.response?.data?.detail || error.message)
+  })
     participations.value = []
   }
 }
 
 const loadSummary = async () => {
   if (!selectedParticipation.value) {
-    alert('Pilih partisipasi terlebih dahulu')
+    notify({
+      type: 'warning',
+      title: 'Pilih partisipasi',
+      message: 'Pilih partisipasi terlebih dahulu'
+    })
     return
   }
   loadingSummary.value = true
@@ -429,7 +444,11 @@ const loadSummary = async () => {
     summaryResult.value = data
   } catch (error) {
     console.error('Error loading summary:', error)
-    alert('Error mengambil ringkasan: ' + (error.response?.data?.error || error.message))
+    notify({
+      type: 'error',
+      title: 'Gagal mengambil ringkasan',
+      message: 'Error mengambil ringkasan: ' + (error.response?.data?.error || error.message)
+    })
   } finally {
     loadingSummary.value = false
   }
@@ -443,7 +462,11 @@ const checkInvalidParams = async () => {
     invalidParams.value = data
   } catch (error) {
     console.error('Error checking params:', error)
-    alert('Error memeriksa parameter: ' + (error.response?.data?.error || error.message))
+    notify({
+      type: 'error',
+      title: 'Gagal memeriksa parameter',
+      message: 'Error memeriksa parameter: ' + (error.response?.data?.error || error.message)
+    })
   } finally {
     loadingInvalidParams.value = false
   }
@@ -473,18 +496,30 @@ const calibrateParameters = async () => {
 
 const calculateScore = async () => {
   if (!selectedParticipation.value) {
-    alert('Pilih partisipasi terlebih dahulu')
+    notify({
+      type: 'warning',
+      title: 'Pilih partisipasi',
+      message: 'Pilih partisipasi terlebih dahulu'
+    })
     return
   }
   
   const selected = participations.value.find(p => p.id == selectedParticipation.value)
   if (!selected) {
-    alert('Partisipasi tidak ditemukan')
+    notify({
+      type: 'error',
+      title: 'Data tidak ditemukan',
+      message: 'Partisipasi tidak ditemukan'
+    })
     return
   }
   
   if (selected.status !== 'completed') {
-    alert('Hanya partisipasi yang sudah "completed" dapat dihitung skornya')
+    notify({
+      type: 'warning',
+      title: 'Status belum selesai',
+      message: 'Hanya partisipasi yang sudah "completed" dapat dihitung skornya'
+    })
     return
   }
   
@@ -499,7 +534,11 @@ const calculateScore = async () => {
   } catch (error) {
     console.error('Error calculating score:', error)
     const errorMsg = error.response?.data?.detail || error.response?.data?.error || error.message || 'Terjadi kesalahan saat menghitung skor'
-    alert(`Error: ${errorMsg}`)
+    notify({
+      type: 'error',
+      title: 'Gagal menghitung skor',
+      message: errorMsg
+    })
   } finally {
     calculating.value = false
   }
